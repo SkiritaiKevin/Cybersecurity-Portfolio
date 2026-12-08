@@ -89,7 +89,7 @@ if ("IntersectionObserver" in window) {
 
 const musicTrackBaseUrl = window.location.hostname.endsWith("neocities.org")
     ? "https://raw.githubusercontent.com/SkiritaiKevin/Cybersecurity-Portfolio/main/audio/"
-    : "audio/";
+    : new URL("audio/", document.currentScript?.src || document.baseURI).href;
 
 const musicTracks = [
     {
@@ -434,7 +434,7 @@ if (musicTracks.length) {
     });
 
     document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && !musicPlayer.hidden) {
+        if (event.key === "Escape" && !event.target.closest?.(".resume-dialog") && !musicPlayer.hidden) {
             setPlayerOpen(false);
             musicLauncher.focus();
         }
@@ -444,3 +444,74 @@ if (musicTracks.length) {
     setPlayerOpen(Boolean(playbackHandoff?.open), false);
     loadTrack(currentTrack, false, true);
 }
+
+// Keep the PDF links usable even when JavaScript or native dialogs are unavailable.
+(() => {
+    const dialog = document.createElement("dialog");
+    if (typeof dialog.showModal !== "function") return;
+
+    dialog.className = "resume-dialog";
+    dialog.setAttribute("aria-labelledby", "resume-dialog-title");
+    dialog.setAttribute("aria-describedby", "resume-dialog-description");
+    dialog.innerHTML = `
+        <div class="resume-dialog__header">
+            <h2 id="resume-dialog-title">Master Resume</h2>
+            <button type="button" aria-label="Close" title="Close">&times;</button>
+        </div>
+        <div class="resume-dialog__body">
+            <p id="resume-dialog-description">This is my master resume. It covers my experience across roles and isn't tailored to a specific position.</p>
+            <div class="resume-dialog__actions">
+                <span role="timer" aria-live="off"></span>
+                <a class="resume-dialog__open">Open</a>
+            </div>
+        </div>
+    `;
+    document.body.append(dialog);
+
+    const closeButton = dialog.querySelector("button");
+    const openLink = dialog.querySelector("a");
+    const countdown = dialog.querySelector('[role="timer"]');
+    const resumeLinks = document.querySelectorAll('a[href^="MyResume.pdf?"], a[href^="../MyResume.pdf?"]');
+    const duration = 7000;
+    let timer;
+
+    dialog.addEventListener("close", () => {
+        if (!dialog.open) window.clearInterval(timer);
+    });
+    closeButton.addEventListener("click", () => dialog.close());
+    openLink.addEventListener("click", () => dialog.close());
+    window.addEventListener("pagehide", () => {
+        window.clearInterval(timer);
+        if (dialog.open) dialog.close();
+    });
+
+    resumeLinks.forEach((link) => {
+        link.setAttribute("aria-haspopup", "dialog");
+        link.addEventListener("click", (event) => {
+            if (event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+                event.metaKey || event.shiftKey || event.altKey) return;
+
+            event.preventDefault();
+            window.clearInterval(timer);
+            const destination = link.href;
+            openLink.href = destination;
+            countdown.textContent = "Opening resume in 7s";
+            dialog.showModal();
+            const deadline = performance.now() + duration;
+            timer = window.setInterval(() => {
+                if (!dialog.open) {
+                    window.clearInterval(timer);
+                    return;
+                }
+                const seconds = Math.ceil((deadline - performance.now()) / 1000);
+                if (seconds > 0) {
+                    countdown.textContent = `Opening resume in ${seconds}s`;
+                    return;
+                }
+                window.clearInterval(timer);
+                dialog.close();
+                window.location.assign(destination);
+            }, 100);
+        });
+    });
+})();

@@ -3621,7 +3621,7 @@ a {
 
 .site-nav {
     order: 2;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0;
     border: 0;
     border-top: 2px solid #17263d;
@@ -3668,6 +3668,10 @@ a {
 
 .site-nav a:nth-child(4)::before {
     content: "04";
+}
+
+.site-nav a:nth-child(5)::before {
+    content: "05";
 }
 
 .site-nav a:hover,
@@ -4277,6 +4281,10 @@ a {
 
 .site-nav a:nth-child(4)::after {
     content: "履歴";
+}
+
+.site-nav a:nth-child(5)::after {
+    content: "更新";
 }
 
 .site-nav a:hover,
@@ -4941,5 +4949,97 @@ a {
     .music-player.is-playing .music-player__meter span {
         height: 6px;
         animation: none;
+    }
+}
+
+.resume-dialog {
+    width: min(390px, calc(100% - 24px));
+    padding: 0;
+    border: 2px solid #071126;
+    background: #fffef0;
+    color: #071126;
+    box-shadow: 4px 4px 0 #071126;
+}
+
+.resume-dialog::backdrop {
+    background: rgb(7 17 38 / 60%);
+}
+
+.resume-dialog__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 7px 5px 12px;
+    background: #00006b;
+    color: #fffef0;
+    border-bottom: 2px solid #b52f2a;
+}
+
+.resume-dialog__header h2 {
+    margin: 0;
+    color: inherit;
+    font: bold 15px/1.4 "Courier New", monospace;
+    letter-spacing: 0;
+}
+
+.resume-dialog__header button,
+.resume-dialog__open {
+    display: inline-grid;
+    place-items: center;
+    min-height: 36px;
+    border: 2px outset #dfe2e2;
+    background: #c5c8c8;
+    color: #071126;
+    font: bold 14px/1 "Courier New", monospace;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.resume-dialog__header button {
+    width: 36px;
+    padding: 0;
+    font-size: 22px;
+}
+
+.resume-dialog__open {
+    padding-inline: 14px;
+}
+
+.resume-dialog__header button:hover,
+.resume-dialog__open:hover {
+    background: #e5e8e5;
+}
+
+.resume-dialog__body {
+    padding: 14px 12px 12px;
+}
+
+.resume-dialog__body p {
+    margin: 0 0 14px;
+}
+
+.resume-dialog__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+}
+
+.site-log--archive p {
+    display: grid;
+    grid-template-columns: minmax(76px, auto) minmax(0, 1fr);
+    gap: 12px;
+    margin: 0;
+    padding: 10px 0;
+    border-bottom: 1px solid #aeb5b5;
+    font-size: 14px;
+}
+
+@media (max-width: 380px) {
+    .site-nav a::before {
+        display: none;
     }
 }

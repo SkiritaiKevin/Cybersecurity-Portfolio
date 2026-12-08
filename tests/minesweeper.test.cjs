@@ -345,7 +345,7 @@ test('new page links and assets resolve locally; navigation stays unchanged', t 
         const relative = decodeURIComponent(value.split(/[?#]/)[0]);
         assert.ok(fs.existsSync(path.join(root, relative)), `Missing local asset: ${relative}`);
     }
-    assert.deepEqual([...h.doc.querySelectorAll('.site-nav a')].map(link => link.getAttribute('href')), ['projects.html', 'blog.html', 'about.html', 'MyResume.pdf']);
+    assert.deepEqual([...h.doc.querySelectorAll('.site-nav a')].map(link => new URL(link.href).pathname), ['/projects.html', '/blog.html', '/about.html', '/MyResume.pdf', '/site-log.html']);
     assert.match(read('hobbies.html'), /class="arcade-link" href="minesweeper.html"/);
     const style = h.doc.createElement('style');
     style.textContent = read('minesweeper.css');
